@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Áreas entre curvas y volúmenes de sólidos — Cálculo II UIS</title>
+<meta name="description" content="Applet interactivo para explorar el elemento diferencial de área y de volumen: áreas entre curvas, secciones transversales, discos, arandelas y cascarones cilíndricos. Cálculo II, Escuela de Matemáticas, Universidad Industrial de Santander.">
+<style>
+:root{
+  --verde:#006747; --verde-osc:#004632; --verde-claro:#c8e6d2; --verde-medio:#78b48c;
+  --azul:#00549f; --azul-claro:#d6e7f7; --azul-osc:#003463;
+  --rojo:#a01e28; --rojo-claro:#f8dee0; --ocre:#c49628; --ocre-claro:#f8eed2;
+  --bg:#ffffff; --bg2:#f5f7f6; --bg3:#eceff0; --txt:#1e1e1e; --txt2:#555c5a;
+  --linea:#d5dbd8; --sombra:0 1px 3px rgba(0,0,0,.10),0 6px 18px rgba(0,0,0,.05);
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+}
+html[data-tema="oscuro"]{
+  --verde:#3fae82; --verde-osc:#7fd0aa; --verde-claro:#183a2c; --verde-medio:#2c6b4e;
+  --azul:#67aef0; --azul-claro:#12293f; --azul-osc:#9ecbf5;
+  --rojo:#e8737f; --rojo-claro:#3a1a1e; --ocre:#e0b955; --ocre-claro:#3a3018;
+  --bg:#14181a; --bg2:#1c2124; --bg3:#252b2f; --txt:#e8ecea; --txt2:#a3adaa;
+  --linea:#333b3e; --sombra:0 1px 3px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.3);
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+body{margin:0;background:var(--bg);color:var(--txt);
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+  font-size:15px;line-height:1.5;-webkit-text-size-adjust:100%}
+header{background:var(--verde-osc);color:#fff;padding:14px 18px;display:flex;
+  align-items:center;gap:14px;flex-wrap:wrap}
+html[data-tema="oscuro"] header{background:#0d211a}
+header h1{font-size:1.05rem;margin:0;font-weight:600;letter-spacing:.2px}
+header .sub{font-size:.78rem;opacity:.85;margin:0}
+header .marca{width:38px;height:38px;border:2px solid rgba(255,255,255,.55);
+  border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.72rem;flex:none}
+header .spacer{flex:1}
+button,select,input,textarea{font:inherit;color:inherit}
+.btn{background:var(--bg3);border:1px solid var(--linea);border-radius:7px;
+  padding:6px 12px;cursor:pointer;transition:.15s}
+.btn:hover{background:var(--verde-claro);border-color:var(--verde)}
+.btn.pri{background:var(--verde);border-color:var(--verde);color:#fff}
+html[data-tema="oscuro"] .btn.pri{color:#0d211a}
+.btn.pri:hover{background:var(--verde-osc)}
+.btn-tema{background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff;
+  border-radius:7px;padding:5px 10px;cursor:pointer;font-size:.8rem}
+
+nav.tabs{display:flex;gap:2px;background:var(--bg2);border-bottom:1px solid var(--linea);
+  padding:0 12px;overflow-x:auto}
+nav.tabs button{background:none;border:0;border-bottom:3px solid transparent;
+  padding:11px 15px;cursor:pointer;color:var(--txt2);font-weight:500;white-space:nowrap}
+nav.tabs button[aria-selected="true"]{color:var(--verde-osc);border-bottom-color:var(--verde);
+  font-weight:600}
+html[data-tema="oscuro"] nav.tabs button[aria-selected="true"]{color:var(--verde-osc)}
+.panel{display:none;padding:16px}
+.panel.on{display:block}
+
+.grid{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+
+.card{background:var(--bg2);border:1px solid var(--linea);border-radius:10px;
+  padding:14px;box-shadow:var(--sombra);margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:.82rem;text-transform:uppercase;letter-spacing:.7px;
+  color:var(--verde-osc);font-weight:700}
+html[data-tema="oscuro"] .card h2{color:var(--verde)}
+.card h3{margin:14px 0 6px;font-size:.95rem;color:var(--verde-osc)}
+html[data-tema="oscuro"] .card h3{color:var(--verde)}
+
+label.fld{display:block;margin:9px 0}
+label.fld > span{display:block;font-size:.76rem;color:var(--txt2);margin-bottom:3px;
+  text-transform:uppercase;letter-spacing:.4px}
+input[type=text],input[type=number],select,textarea{width:100%;padding:7px 9px;
+  border:1px solid var(--linea);border-radius:6px;background:var(--bg);}
+input[type=text],textarea{font-family:var(--mono);font-size:.9rem}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--verde);outline-offset:-1px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+input[type=range]{width:100%;accent-color:var(--verde)}
+.chk{display:flex;align-items:center;gap:7px;margin:5px 0;font-size:.9rem;cursor:pointer}
+.chk input{accent-color:var(--verde);width:16px;height:16px}
+.presets{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.presets button{font-size:.78rem;padding:3px 8px;background:var(--bg3);
+  border:1px solid var(--linea);border-radius:20px;cursor:pointer;font-family:var(--mono)}
+.presets button:hover{background:var(--verde-claro);border-color:var(--verde)}
+
+.lienzo-wrap{background:var(--bg);border:1px solid var(--linea);border-radius:10px;
+  overflow:hidden;box-shadow:var(--sombra)}
+canvas{display:block;width:100%}
+
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px;margin-top:12px}
+.res .v{background:var(--bg2);border:1px solid var(--linea);border-left:4px solid var(--verde);
+  border-radius:8px;padding:9px 11px}
+.res .v .k{font-size:.71rem;color:var(--txt2);text-transform:uppercase;letter-spacing:.5px}
+.res .v .n{font-family:var(--mono);font-size:1.02rem;font-weight:600;margin-top:2px;
+  overflow-wrap:anywhere}
+.res .v.L{border-left-color:var(--verde-medio)}
+.res .v.U{border-left-color:var(--verde-osc)}
+.res .v.R{border-left-color:var(--azul)}
+.res .v.I{border-left-color:var(--ocre)}
+.res .v.E{border-left-color:var(--rojo)}
+
+.aviso{border-radius:8px;padding:10px 12px;margin-top:12px;font-size:.88rem;
+  border:1px solid var(--ocre);background:var(--ocre-claro);color:var(--txt)}
+.aviso.err{border-color:var(--rojo);background:var(--rojo-claro)}
+.aviso.ok{border-color:var(--verde);background:var(--verde-claro)}
+.aviso b{color:var(--verde-osc)}
+html[data-tema="oscuro"] .aviso b{color:var(--verde)}
+
+table{width:100%;border-collapse:collapse;font-size:.85rem;font-family:var(--mono)}
+th,td{padding:5px 8px;border-bottom:1px solid var(--linea);text-align:right}
+th{background:var(--verde-osc);color:#fff;font-weight:600;text-align:right;
+  position:sticky;top:0;font-family:"Segoe UI",system-ui,sans-serif;font-size:.78rem}
+html[data-tema="oscuro"] th{background:#0d211a;color:var(--txt)}
+th:first-child,td:first-child{text-align:center}
+tbody tr:nth-child(even){background:var(--bg2)}
+.tabla-scroll{max-height:340px;overflow:auto;border:1px solid var(--linea);border-radius:8px}
+
+details{border:1px solid var(--linea);border-radius:8px;padding:8px 12px;margin-top:12px;
+  background:var(--bg2)}
+summary{cursor:pointer;font-weight:600;color:var(--verde-osc);font-size:.9rem}
+html[data-tema="oscuro"] summary{color:var(--verde)}
+
+.prosa{max-width:78ch}
+.prosa p{margin:.7em 0}
+.prosa ul,.prosa ol{margin:.6em 0;padding-left:1.4em}
+.prosa li{margin:.3em 0}
+.mat{font-family:var(--mono);background:var(--bg3);padding:1px 5px;border-radius:4px;
+  font-size:.92em}
+.formula{background:var(--bg2);border-left:4px solid var(--verde);padding:10px 14px;
+  margin:12px 0;font-family:var(--mono);font-size:.95rem;overflow-x:auto;border-radius:0 8px 8px 0}
+.badge{display:inline-block;background:var(--verde);color:#fff;border-radius:20px;
+  padding:1px 10px;font-size:.75rem;font-weight:600;margin-right:6px}
+html[data-tema="oscuro"] .badge{color:#0d211a}
+footer{padding:18px;text-align:center;font-size:.78rem;color:var(--txt2);
+  border-top:1px solid var(--linea);margin-top:20px}
+.asig-caja{border:1px solid var(--verde);border-radius:10px;padding:0;overflow:hidden;
+  margin-bottom:12px}
+.asig-caja > .cab{background:var(--verde);color:#fff;padding:7px 12px;font-weight:600;
+  font-size:.9rem;display:flex;justify-content:space-between;align-items:center;gap:10px}
+html[data-tema="oscuro"] .asig-caja > .cab{color:#0d211a}
+.asig-caja > .cuerpo{padding:11px 13px;background:var(--bg2)}
+.asig-caja .cab button{font-size:.76rem;padding:3px 10px;border-radius:20px;border:0;
+  background:rgba(255,255,255,.9);color:var(--verde-osc);cursor:pointer;font-weight:600}
+.leyenda{display:flex;flex-wrap:wrap;gap:14px;font-size:.82rem;margin-top:10px;color:var(--txt2)}
+.leyenda i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:5px;
+  vertical-align:-2px}
+/* ---------- añadidos de este applet ---------- */
+label.fld > span{text-transform:none;letter-spacing:.2px;font-size:.8rem}
+.res{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.res .v .k{text-transform:none;letter-spacing:.1px;font-size:.76rem}
+.nota{font-size:.8rem;color:var(--txt2);margin:8px 0 0}
+.asig-caja .cab small{font-weight:400;opacity:.9}
+.asig-caja .cuerpo p{margin:.55em 0}
+.asig-caja .cuerpo .btn{font-size:.8rem;padding:3px 10px;margin-left:6px}
+.avance{display:flex;flex-wrap:wrap;gap:4px 18px}
+.c2d{height:300px} .c3d{height:400px;cursor:grab}
+.barra3d{display:flex;gap:6px;align-items:center;margin:8px 0 0;flex-wrap:wrap}
+.barra3d .btn{padding:3px 10px;font-size:.8rem}
+.metodo{margin-top:10px;font-size:.9rem;border-left:4px solid var(--azul);background:var(--azul-claro);padding:8px 12px;border-radius:0 8px 8px 0}
+#salidaAsig > .aviso{margin:0 0 12px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="marca">UIS</div>
+  <div>
+    <h1>Áreas entre curvas y volúmenes de sólidos: el elemento diferencial</h1>
+    <p class="sub">Cálculo II · Escuela de Matemáticas · Universidad Industrial de Santander</p>
+  </div>
+  <div class="spacer"></div>
+  <button class="btn-tema" id="btnTema" type="button">Tema</button>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" aria-selected="true"  data-p="area">Áreas</button>
+  <button role="tab" aria-selected="false" data-p="sec">Secciones transversales</button>
+  <button role="tab" aria-selected="false" data-p="rev">Sólidos de revolución</button>
+  <button role="tab" aria-selected="false" data-p="asig">Mi asignación</button>
+  <button role="tab" aria-selected="false" data-p="guia">Guía teórica</button>
+</nav>
+
+<!-- ==================================================================== -->
+<section class="panel on" id="p-area">
+<div class="grid">
+  <div class="col">
+    <div class="card">
+      <h2>Región</h2>
+      <label class="fld"><span>Región de ejemplo</span><select id="aPre"></select></label>
+      <label class="fld"><span>Curva de arriba: y = f(x)</span><input type="text" id="aF" value="2x" spellcheck="false" autocapitalize="off"></label>
+      <label class="fld"><span>Curva de abajo: y = g(x)</span><input type="text" id="aG" value="x^2" spellcheck="false" autocapitalize="off"></label>
+      <div class="row2">
+        <label class="fld"><span>x desde a =</span><input type="text" id="aA" value="0" autocapitalize="off"></label>
+        <label class="fld"><span>hasta b =</span><input type="text" id="aB" value="2" autocapitalize="off"></label>
+      </div>
+      <div id="aErr"></div>
+    </div>
+    <div class="card">
+      <h2>Franjas (elementos de área)</h2>
+      <label class="fld"><span>Orientación</span>
+        <select id="aFr"><option value="x">Verticales: ancho dx, altura f(x) − g(x)</option><option value="y">Horizontales: alto dy, largo x<sub>der</sub> − x<sub>izq</sub></option></select></label>
+      <label class="fld"><span>Número de franjas n</span><input type="range" id="aNr" min="1" max="100" value="4"></label>
+      <input type="text" id="aN" value="4" inputmode="numeric" aria-label="n">
+      <label class="fld"><span>Franja representativa i</span><input type="range" id="aIr" min="1" max="4" value="1"></label>
+      <input type="text" id="aI" value="1" inputmode="numeric" aria-label="i">
+      <p class="nota">Cada franja usa la altura en su punto medio. La franja i se pinta en ocre.</p>
+    </div>
+  </div>
+  <div class="col">
+    <div class="lienzo-wrap"><canvas id="aCv" class="c2d"></canvas></div>
+    <div class="leyenda">
+      <span><i style="background:#a01e28"></i>y = f(x)</span>
+      <span><i style="background:#00549f"></i>y = g(x)</span>
+      <span><i style="background:rgba(0,103,71,.3);border:1px solid #006747"></i>franjas</span>
+      <span><i style="background:#c49628"></i>franja representativa (dA)</span>
+    </div>
+    <div class="res" id="aRes"></div>
+    <div id="aAv"></div>
+    <details><summary>Tabla de las franjas</summary><div class="tabla-scroll" style="margin-top:10px"><table id="aTbl"></table></div></details>
+  </div>
+</div>
+</section>
+
+<!-- ==================================================================== -->
+<section class="panel" id="p-sec">
+<div class="grid">
+  <div class="col">
+    <div class="card">
+      <h2>Base del sólido</h2>
+      <label class="fld"><span>Sólido de ejemplo</span><select id="sPre"></select></label>
+      <label class="fld"><span>Borde de arriba de la base: y = f(x)</span><input type="text" id="sF" value="4-x^2" spellcheck="false" autocapitalize="off"></label>
+      <label class="fld"><span>Borde de abajo de la base: y = g(x)</span><input type="text" id="sG" value="0" spellcheck="false" autocapitalize="off"></label>
+      <div class="row2">
+        <label class="fld"><span>x desde a =</span><input type="text" id="sA" value="-2" autocapitalize="off"></label>
+        <label class="fld"><span>hasta b =</span><input type="text" id="sB" value="2" autocapitalize="off"></label>
+      </div>
+      <label class="fld"><span>Secciones perpendiculares al eje x</span><select id="sForma"></select></label>
+      <p class="nota">Lado s(x) = f(x) − g(x); área de la sección: <b id="sFormaTxt"></b>.</p>
+      <div id="sErr"></div>
+    </div>
+    <div class="card">
+      <h2>Losas (elementos de volumen)</h2>
+      <label class="fld"><span>Número de losas n</span><input type="range" id="sNr" min="1" max="100" value="4"></label>
+      <input type="text" id="sN" value="4" inputmode="numeric" aria-label="n">
+      <label class="fld"><span>Losa representativa i</span><input type="range" id="sIr" min="1" max="4" value="1"></label>
+      <input type="text" id="sI" value="1" inputmode="numeric" aria-label="i">
+      <label class="fld"><span>Qué se dibuja</span>
+        <select id="sModo"><option value="todas">El sólido aproximado con n losas</option><option value="elemento">Solo la losa representativa</option><option value="liso">El sólido (muchas losas)</option></select></label>
+    </div>
+  </div>
+  <div class="col">
+    <div class="lienzo-wrap"><canvas id="sCv2" class="c2d" style="height:240px"></canvas></div>
+    <div class="lienzo-wrap" style="margin-top:10px"><canvas id="sCv3" class="c3d"></canvas></div>
+    <div class="barra3d"><button class="btn" id="sMas" type="button">Acercar</button><button class="btn" id="sMenos" type="button">Alejar</button><button class="btn" id="sIni" type="button">Vista inicial</button></div>
+    <div class="leyenda">
+      <span><i style="background:#f8dee0;border:1px solid #a01e28"></i>base (en el piso)</span>
+      <span><i style="background:#78be96"></i>losas: sección A(xᵢ*) por grosor Δx</span>
+      <span><i style="background:#d6a634"></i>losa representativa (dV)</span>
+    </div>
+    <div class="res" id="sRes"></div>
+    <div id="sAv"></div>
+    <details><summary>Tabla de las losas</summary><div class="tabla-scroll" style="margin-top:10px"><table id="sTbl"></table></div></details>
+  </div>
+</div>
+</section>
+
+<!-- ==================================================================== -->
+<section class="panel" id="p-rev">
+<div class="grid">
+  <div class="col">
+    <div class="card">
+      <h2>Región que gira</h2>
+      <label class="fld"><span>Región de ejemplo</span><select id="rPre"></select></label>
+      <label class="fld"><span>Curva de arriba: y = f(x)</span><input type="text" id="rF" value="2x" spellcheck="false" autocapitalize="off"></label>
+      <label class="fld"><span>Curva de abajo: y = g(x)</span><input type="text" id="rG" value="x^2" spellcheck="false" autocapitalize="off"></label>
+      <div class="row2">
+        <label class="fld"><span>x desde a =</span><input type="text" id="rA" value="0" autocapitalize="off"></label>
+        <label class="fld"><span>hasta b =</span><input type="text" id="rB" value="2" autocapitalize="off"></label>
+      </div>
+      <div id="rErr"></div>
+    </div>
+    <div class="card">
+      <h2>Eje de giro y elemento</h2>
+      <div class="row2">
+        <label class="fld"><span>Eje</span><select id="rEje"><option value="h">horizontal</option><option value="v">vertical</option></select></label>
+        <label class="fld"><span id="rEvEti">y =</span><input type="text" id="rEv" value="0" autocapitalize="off"></label>
+      </div>
+      <label class="fld"><span>Franjas</span>
+        <select id="rFr"><option value="x">Verticales (dx)</option><option value="y">Horizontales (dy)</option></select></label>
+      <label class="fld"><span>Número de elementos n</span><input type="range" id="rNr" min="1" max="100" value="10"></label>
+      <input type="text" id="rN" value="10" inputmode="numeric" aria-label="n">
+      <label class="fld"><span>Elemento representativo i</span><input type="range" id="rIr" min="1" max="10" value="5"></label>
+      <input type="text" id="rI" value="5" inputmode="numeric" aria-label="i">
+      <label class="fld"><span>Ángulo de giro: <b id="rThEti">300°</b></span><input type="range" id="rTh" min="10" max="360" step="5" value="300"></label>
+      <label class="fld"><span>Qué se dibuja</span>
+        <select id="rModo"><option value="todas">El sólido aproximado con n elementos</option><option value="elemento">Solo el elemento representativo</option><option value="liso">El sólido (muchos elementos)</option></select></label>
+    </div>
+  </div>
+  <div class="col">
+    <div class="lienzo-wrap"><canvas id="rCv2" class="c2d" style="height:260px"></canvas></div>
+    <div class="metodo" id="rMet"></div>
+    <div class="lienzo-wrap" style="margin-top:10px"><canvas id="rCv3" class="c3d"></canvas></div>
+    <div class="barra3d"><button class="btn" id="rMas" type="button">Acercar</button><button class="btn" id="rMenos" type="button">Alejar</button><button class="btn" id="rIni" type="button">Vista inicial</button></div>
+    <div class="leyenda">
+      <span><i style="background:#a01e28"></i>borde de la región</span>
+      <span><i style="background:#00549f"></i>eje de giro</span>
+      <span><i style="background:#78be96"></i>elementos (discos, arandelas o cascarones)</span>
+      <span><i style="background:#d6a634"></i>elemento representativo (dV)</span>
+    </div>
+    <div class="res" id="rRes"></div>
+    <div id="rAv"></div>
+    <details><summary>Tabla de los elementos</summary><div class="tabla-scroll" style="margin-top:10px"><table id="rTbl"></table></div></details>
+  </div>
+</div>
+</section>
+
+<!-- ==================================================================== -->
+<section class="panel" id="p-asig">
+  <div class="card">
+    <h2>Ejercicios individuales</h2>
+    <p style="max-width:70ch">Escriba su <b>código estudiantil</b> y pulse <b>Buscar</b>. Obtendrá los datos de sus
+    dos ejercicios del taller: la regla es una fórmula aritmética sobre el código, no una lista de nombres.
+    El código se recuerda en este navegador. Los botones «Cargar» llevan sus datos a la pestaña que corresponde.</p>
+    <div class="row2" style="max-width:420px">
+      <label class="fld"><span>Código estudiantil</span><input type="text" id="codigo" inputmode="numeric" placeholder="2253767"></label>
+      <label class="fld" style="align-self:end"><button class="btn pri" id="btnBuscar" type="button" style="width:100%">Buscar</button></label>
+    </div>
+  </div>
+  <div id="salidaAsig"></div>
+</section>
+
+<!-- ==================================================================== -->
+<section class="panel" id="p-guia">
+  <div class="card prosa">
+    <h2>Una sola estrategia</h2>
+    <p>Todas las pestañas aplican la idea con la que se definió la integral: <b>descomponer</b> la cantidad
+    en pedazos pequeños, <b>aproximar</b> cada pedazo por algo que se sabe calcular (un rectángulo, una losa,
+    un disco, una arandela o un tubo), <b>sumar</b> y <b>pasar al límite</b>. El pedazo típico es el
+    <b>elemento diferencial</b> (dA o dV); la integral es la suma de todos ellos. En el applet, el elemento
+    representativo se pinta en ocre y la suma de los n elementos se compara con la integral: al aumentar n,
+    la diferencia tiende a cero.</p>
+
+    <h2 style="margin-top:22px">1. Área entre dos curvas</h2>
+    <p>Si f y g son continuas y <span class="mat">g(x) ≤ f(x)</span> en [a, b], la franja vertical en x tiene
+    altura f(x) − g(x) y ancho dx:</p>
+    <div class="formula">dA = [f(x) − g(x)] dx      A = ∫ₐᵇ [f(x) − g(x)] dx</div>
+    <p>Los límites son, casi siempre, las abscisas de los puntos de corte (se resuelve f(x) = g(x)). Para saber
+    cuál curva va arriba basta evaluar en un punto interior. Con franjas horizontales se despeja x en cada curva:
+    <span class="mat">dA = [x_der(y) − x_izq(y)] dy</span>.</p>
+
+    <h2 style="margin-top:22px">2. Volumen por secciones transversales</h2>
+    <p>Si la sección del sólido perpendicular al eje x en el punto x tiene área A(x), la losa de grosor dx
+    es aproximadamente un cilindro (en sentido general) de base A(x) y altura dx:</p>
+    <div class="formula">dV = A(x) dx      V = ∫ₐᵇ A(x) dx</div>
+    <p>Cuando la base del sólido es una región del plano y la sección se apoya en el segmento de la base
+    en x, el lado es <span class="mat">s(x) = f(x) − g(x)</span>. Áreas útiles: cuadrado s²;
+    semicírculo de diámetro s: (π/8)s²; triángulo equilátero: (√3/4)s²; triángulo rectángulo isósceles
+    de cateto s: s²/2.</p>
+
+    <h2 style="margin-top:22px">3. Discos y arandelas</h2>
+    <p>Si la franja es <b>perpendicular</b> al eje de giro, al girar barre un disco o una arandela de grosor
+    dx. El radio exterior R(x) es la distancia del eje a la curva más lejana; el radio interior r(x), la
+    distancia a la más cercana (r = 0 si la región toca el eje: disco).</p>
+    <div class="formula">dV = π [R(x)² − r(x)²] dx      V = π ∫ₐᵇ [R(x)² − r(x)²] dx</div>
+    <p>Si el eje es la recta y = k, las distancias son |f(x) − k| y |g(x) − k|. Cuidado: el área de la
+    arandela es π(R² − r²), no π(R − r)².</p>
+
+    <h2 style="margin-top:22px">4. Cascarones cilíndricos</h2>
+    <p>Si la franja es <b>paralela</b> al eje de giro, al girar barre un tubo delgado (cascarón) de radio p,
+    altura h y grosor dx. Desenrollado es casi una lámina de dimensiones 2πp × h × dx:</p>
+    <div class="formula">dV = 2π · p(x) · h(x) dx      V = 2π ∫ₐᵇ p(x) h(x) dx</div>
+    <p>Con el eje x = c: p(x) = |x − c| (x − c si el eje queda a la izquierda de la región; c − x si queda
+    a la derecha) y h(x) = f(x) − g(x).</p>
+
+    <h2 style="margin-top:22px">5. ¿Discos o cascarones?</h2>
+    <table style="font-family:inherit;margin:8px 0">
+      <thead><tr><th></th><th>franjas verticales (dx)</th><th>franjas horizontales (dy)</th></tr></thead>
+      <tbody>
+        <tr><td>gira alrededor de un eje horizontal</td><td>discos o arandelas</td><td>cascarones</td></tr>
+        <tr><td>gira alrededor de un eje vertical</td><td>cascarones</td><td>discos o arandelas</td></tr>
+      </tbody>
+    </table>
+    <p>Los dos métodos dan el mismo volumen. Conviene el que describe la región con una sola fórmula
+    (sin partir la región) y deja una integral sencilla; por ejemplo, si para usar arandelas hubiera que
+    despejar x en una curva difícil, se prefieren cascarones con dx. En la pestaña «Sólidos de revolución»
+    cambie la orientación de las franjas para ver el mismo sólido armado de las dos maneras.</p>
+    <p class="nota">Fuente: notas de clase de Cálculo II (UIS), capítulo «Aplicaciones de la integral»,
+    secciones 10.1 a 10.4 y miscelánea 10.9; Stewart (2010), capítulo 6; Adams y Essex (2009), capítulo 7.</p>
+  </div>
+</section>
+
+<footer>Cálculo II · Escuela de Matemáticas · Universidad Industrial de Santander · Applet sin librerías externas: funciona sin conexión una vez cargado.</footer>
+
+<script>
+"use strict";
+/* ===== 1. Analizador de expresiones (mismo del applet tfc-uis) ===== */
+const FUNCS = {
+  sin:Math.sin, sen:Math.sin, cos:Math.cos, tan:Math.tan, tg:Math.tan,
+  cot:x=>1/Math.tan(x), sec:x=>1/Math.cos(x), csc:x=>1/Math.sin(x),
+  asin:Math.asin, arcsen:Math.asin, acos:Math.acos, arccos:Math.acos,
+  atan:Math.atan, arctan:Math.atan,
+  sinh:Math.sinh, senh:Math.sinh, cosh:Math.cosh, tanh:Math.tanh,
+  exp:Math.exp, ln:Math.log, log:Math.log, log10:Math.log10, log2:Math.log2,
+  sqrt:Math.sqrt, abs:Math.abs, sign:Math.sign,
+  floor:Math.floor, ceil:Math.ceil, round:Math.round
+};
+const CONSTS = { pi:Math.PI, PI:Math.PI, e:Math.E, E:Math.E };
+const VARS = { t:1, T:1, x:1, X:1 };      // la variable se puede escribir t o x
+
+function normalizar(s){          // signos tipográficos y coma decimal
+  return String(s).replace(/−/g,"-").replace(/[·×]/g,"*").replace(/²/g,"^2")
+    .replace(/³/g,"^3").replace(/π/g,"pi").replace(/(\d),(\d)/g,"$1.$2");
+}
+
+function tokenizar(s){
+  const t=[]; let i=0;
+  while(i<s.length){
+    const c=s[i];
+    if(/\s/.test(c)){ i++; continue; }
+    if(/[0-9.]/.test(c)){
+      let j=i; while(j<s.length && /[0-9.]/.test(s[j])) j++;
+      const v=Number(s.slice(i,j));
+      if(!isFinite(v)) throw new Error("número mal escrito: «"+s.slice(i,j)+"»");
+      t.push({t:"num", v:v}); i=j; continue;
+    }
+    if(/[A-Za-z_]/.test(c)){
+      let j=i; while(j<s.length && /[A-Za-z0-9_]/.test(s[j])) j++;
+      t.push({t:"id", v:s.slice(i,j)}); i=j; continue;
+    }
+    if("+-*/^()".includes(c)){ t.push({t:c}); i++; continue; }
+    throw new Error("carácter no reconocido: «"+c+"»");
+  }
+  // multiplicación implícita: 2t, 3sen(t), t(t+1), )( , 2(t+1), pi t
+  const out=[];
+  for(let k=0;k<t.length;k++){
+    out.push(t[k]);
+    const a=t[k], b=t[k+1];
+    if(!b) break;
+    const finVal = a.t==="num" || a.t===")" || (a.t==="id" && !FUNCS[a.v]);
+    const iniVal = b.t==="num" || b.t==="(" || b.t==="id";
+    if(finVal && iniVal) out.push({t:"*"});
+  }
+  return out;
+}
+
+function compilar(expr){
+  const tk=tokenizar(normalizar(expr)); let p=0;
+  if(!tk.length) throw new Error("falta la expresión");
+  const ver=()=>tk[p], com=t=>{ if(tk[p]&&tk[p].t===t){p++;return true;} return false; };
+
+  function suma(){
+    let n=producto();
+    for(;;){
+      if(com("+")){ const d=producto(), a=n; n=x=>a(x)+d(x); }
+      else if(com("-")){ const d=producto(), a=n; n=x=>a(x)-d(x); }
+      else return n;
+    }
+  }
+  function producto(){
+    let n=unario();
+    for(;;){
+      if(com("*")){ const d=unario(), a=n; n=x=>a(x)*d(x); }
+      else if(com("/")){ const d=unario(), a=n; n=x=>a(x)/d(x); }
+      else return n;
+    }
+  }
+  function unario(){
+    if(com("-")){ const a=unario(); return x=>-a(x); }
+    if(com("+")) return unario();
+    return potencia();
+  }
+  function potencia(){
+    const base=primario();
+    if(com("^")){ const ex=unario(); return x=>Math.pow(base(x),ex(x)); }
+    return base;
+  }
+  function primario(){
+    const t=ver();
+    if(!t) throw new Error("expresión incompleta");
+    if(t.t==="num"){ p++; const v=t.v; return ()=>v; }
+    if(t.t==="("){ p++; const n=suma(); if(!com(")")) throw new Error("falta «)»"); return n; }
+    if(t.t==="id"){
+      p++;
+      if(FUNCS[t.v]){
+        if(!com("(")) throw new Error("falta «(» tras "+t.v);
+        const arg=suma();
+        if(!com(")")) throw new Error("falta «)» tras "+t.v);
+        const f=FUNCS[t.v]; return x=>f(arg(x));
+      }
+      if(t.v in CONSTS){ const v=CONSTS[t.v]; return ()=>v; }
+      if(VARS[t.v]) return x=>x;
+      throw new Error("símbolo desconocido: «"+t.v+"»");
+    }
+    throw new Error("no esperaba «"+t.t+"»");
+  }
+  const f=suma();
+  if(p<tk.length) throw new Error("sobra texto al final de la expresión");
+  if(typeof f(0.7321)!=="number") throw new Error("la expresión no produce un número");
+  return f;
+}
+
+function evalNum(s){            // evalúa campos numéricos: admite pi/2, sqrt(2), 0,5…
+  const f=compilar(String(s)); const v=f(0);
+  if(!isFinite(v)) throw new Error("valor no finito: «"+s+"»");
+  return v;
+}
+
+/* ===== 2. Cuadratura adaptativa de Simpson ===== */
+function simpsonAdapt(f,a,b,tol){
+  const EPS=2.220446049250313e-16;
+  function seg(u,v,fu,fv){
+    const c=(u+v)/2, fc=f(c);
+    return {u:u,v:v,c:c,fu:fu,fc:fc,fv:fv,S:(v-u)/6*(fu+4*fc+fv),
+            E:(v-u)/6*(Math.abs(fu)+4*Math.abs(fc)+Math.abs(fv))};
+  }
+  function rec(s,tol,prof){
+    const iz=seg(s.u,s.c,s.fu,s.fc), de=seg(s.c,s.v,s.fc,s.fv);
+    const S2=iz.S+de.S, err=Math.abs(S2-s.S);
+    if(!isFinite(S2)){ if(prof>=12) return NaN; }
+    else if(prof>=40 || err<=15*tol || err<=64*EPS*(iz.E+de.E)) return S2+(S2-s.S)/15;
+    return rec(iz,tol/2,prof+1)+rec(de,tol/2,prof+1);
+  }
+  if(a===b) return 0;
+  // desplazamiento mínimo si f no está definida en los extremos
+  const eps=(b-a)*1e-10;
+  let A=a,B=b, fa=f(A), fb=f(B);
+  if(!isFinite(fa)){ A=a+eps; fa=f(A); }
+  if(!isFinite(fb)){ B=b-eps; fb=f(B); }
+  const v=rec(seg(A,B,fa,fb),tol,0);
+  return isFinite(v)? v : NaN;
+}
+
+/* =====================================================================
+   3. NÚCLEO: regiones, elementos diferenciales y volúmenes
+   ===================================================================== */
+const TOL=1e-11;
+function integral(fn,a,b){ return simpsonAdapt(fn,a,b,TOL); }
+
+// Región R = {(x,y): a ≤ x ≤ b, g(x) ≤ y ≤ f(x)}
+function crearRegion(fTxt,gTxt,aTxt,bTxt){
+  const f=compilar(fTxt), g=compilar(gTxt);
+  const a=evalNum(aTxt), b=evalNum(bTxt);
+  if(!(b>a)) throw new Error("se necesita a < b");
+  const R={f:f,g:g,a:a,b:b,fTxt:fTxt,gTxt:gTxt};
+  const N=600; let ymin=Infinity,ymax=-Infinity,inv=0;
+  for(let i=0;i<=N;i++){
+    const x=a+(b-a)*i/N, fx=f(x), gx=g(x);
+    if(!isFinite(fx)||!isFinite(gx)) throw new Error("f o g no está definida en x = "+fmt(x,4));
+    if(gx>fx+1e-9) inv++;
+    ymin=Math.min(ymin,gx,fx); ymax=Math.max(ymax,fx,gx);
+  }
+  R.ymin=ymin; R.ymax=ymax;
+  R.invertida = inv>0;             // en algún punto g > f
+  return R;
+}
+// ¿(x,y) está en la región?
+function dentro(R,x,y){ return x>=R.a-1e-12 && x<=R.b+1e-12 && R.g(x)<=y+1e-12 && y<=R.f(x)+1e-12; }
+
+// Corte horizontal de la región a la altura y: intervalo [lo, hi] de x (o null).
+// Se supone que el corte es un solo intervalo (región «simple en y»).
+function corteH(R,y){
+  const N=2000, a=R.a, b=R.b, h=(b-a)/N;
+  let i0=-1,i1=-1, piezas=0, antes=false;
+  for(let i=0;i<=N;i++){
+    const x=a+i*h, d=dentro(R,x,y);
+    if(d){ if(i0<0) i0=i; i1=i; if(!antes) piezas++; }
+    antes=d;
+  }
+  if(i0<0) return null;
+  function bis(xo,xi){ // xo fuera, xi dentro
+    for(let k=0;k<60;k++){ const m=(xo+xi)/2; if(dentro(R,m,y)) xi=m; else xo=m; }
+    return (xo+xi)/2;
+  }
+  const lo = i0===0 ? a : bis(a+(i0-1)*h, a+i0*h);
+  const hi = i1===N ? b : bis(a+(i1+1)*h, a+i1*h);
+  return {lo:lo, hi:hi, piezas:piezas};
+}
+
+// Partición regular y punto medio del elemento i (i = 1..n)
+function elementoIntervalo(lo,hi,n,i){
+  const d=(hi-lo)/n, u=lo+(i-1)*d, v=u+d;
+  return {u:u, v:v, m:(u+v)/2, d:d};
+}
+
+/* ---------- Áreas ---------- */
+// franjas: "x" (verticales, dx) o "y" (horizontales, dy)
+function franjaArea(R,franjas,n,i){
+  if(franjas==="x"){
+    const e=elementoIntervalo(R.a,R.b,n,i), h=R.f(e.m)-R.g(e.m);
+    return {e:e, alto:h, base0:R.g(e.m), base1:R.f(e.m), dA:h*e.d};
+  }
+  const e=elementoIntervalo(R.ymin,R.ymax,n,i), c=corteH(R,e.m);
+  const L = c? c.hi-c.lo : 0;
+  return {e:e, alto:L, base0:c?c.lo:NaN, base1:c?c.hi:NaN, dA:L*e.d, piezas:c?c.piezas:0};
+}
+function sumaArea(R,franjas,n){ let s=0; for(let i=1;i<=n;i++) s+=franjaArea(R,franjas,n,i).dA; return s; }
+function areaExacta(R){ return integral(x=>R.f(x)-R.g(x),R.a,R.b); }
+
+/* ---------- Secciones transversales ---------- */
+const FORMAS={
+  cuadrado:   {nom:"cuadrado (lado s)",                         A:s=>s*s,                 texto:"A = s²"},
+  semicirculo:{nom:"semicírculo (diámetro s)",                  A:s=>Math.PI*s*s/8,       texto:"A = (π/8)s²"},
+  equilatero: {nom:"triángulo equilátero (lado s)",             A:s=>Math.sqrt(3)*s*s/4,  texto:"A = (√3/4)s²"},
+  isosceles:  {nom:"triángulo rectángulo isósceles (cateto s)", A:s=>s*s/2,               texto:"A = s²/2"}
+};
+function seccion(R,forma,n,i){
+  const e=elementoIntervalo(R.a,R.b,n,i), s=R.f(e.m)-R.g(e.m), A=FORMAS[forma].A(s);
+  return {e:e, s:s, A:A, dV:A*e.d};
+}
+function sumaSecciones(R,forma,n){ let t=0; for(let i=1;i<=n;i++) t+=seccion(R,forma,n,i).dV; return t; }
+function volSecciones(R,forma){ const A=FORMAS[forma].A; return integral(x=>A(R.f(x)-R.g(x)),R.a,R.b); }
+
+/* ---------- Sólidos de revolución ---------- */
+// eje: {tipo:"h", k} (recta y = k) o {tipo:"v", c} (recta x = c)
+// franjas: "x" o "y".  Método: eje h + franjas x → discos/arandelas
+//                              eje v + franjas x → cascarones
+//                              eje v + franjas y → discos/arandelas
+//                              eje h + franjas y → cascarones
+function metodo(eje,franjas){
+  if(eje.tipo==="h") return franjas==="x" ? "arandelas" : "cascarones";
+  return franjas==="x" ? "cascarones" : "arandelas";
+}
+function ejeCorta(R,eje){
+  if(eje.tipo==="v") return eje.c>R.a+1e-9 && eje.c<R.b-1e-9;
+  const N=400;
+  for(let i=0;i<=N;i++){ const x=R.a+(R.b-R.a)*i/N; if(R.g(x)<eje.k-1e-9 && eje.k<R.f(x)-1e-9) return true; }
+  return false;
+}
+// Elemento i de n. Devuelve la geometría y el volumen del elemento.
+function elementoRev(R,eje,franjas,n,i){
+  const met=metodo(eje,franjas);
+  if(franjas==="x"){
+    const e=elementoIntervalo(R.a,R.b,n,i), fx=R.f(e.m), gx=R.g(e.m);
+    if(met==="arandelas"){       // eje y = k
+      const d1=Math.abs(fx-eje.k), d2=Math.abs(gx-eje.k);
+      const Re=Math.max(d1,d2), ri=Math.min(d1,d2);
+      return {met:met, e:e, Rext:Re, rint:ri, y0:gx, y1:fx, dV:Math.PI*(Re*Re-ri*ri)*e.d};
+    }
+    const p=Math.abs(e.m-eje.c), h=fx-gx;          // cascarón, eje x = c
+    return {met:met, e:e, radio:p, alto:h, y0:gx, y1:fx,
+            r0:Math.abs(e.u-eje.c), r1:Math.abs(e.v-eje.c), dV:2*Math.PI*p*h*e.d};
+  }
+  const e=elementoIntervalo(R.ymin,R.ymax,n,i), c=corteH(R,e.m);
+  const lo=c?c.lo:0, hi=c?c.hi:0;
+  if(met==="arandelas"){        // eje x = c
+    const d1=Math.abs(lo-eje.c), d2=Math.abs(hi-eje.c);
+    const Re=c?Math.max(d1,d2):0, ri=c?Math.min(d1,d2):0;
+    return {met:met, e:e, Rext:Re, rint:ri, x0:lo, x1:hi, vacio:!c, dV:Math.PI*(Re*Re-ri*ri)*e.d};
+  }
+  const p=Math.abs(e.m-eje.k), h=c?hi-lo:0;        // cascarón, eje y = k
+  return {met:met, e:e, radio:p, alto:h, x0:lo, x1:hi, vacio:!c,
+          r0:Math.abs(e.u-eje.k), r1:Math.abs(e.v-eje.k), dV:2*Math.PI*p*h*e.d};
+}
+function sumaRev(R,eje,franjas,n){ let s=0; for(let i=1;i<=n;i++) s+=elementoRev(R,eje,franjas,n,i).dV; return s; }
+// Volumen exacto (cuadratura): se calcula siempre con franjas verticales, que
+// valen para cualquier región dada por y = g(x) .. f(x); el resultado no
+// depende del método.
+function volRev(R,eje){
+  if(eje.tipo==="h") return integral(x=>{
+      const d1=Math.abs(R.f(x)-eje.k), d2=Math.abs(R.g(x)-eje.k);
+      const Re=Math.max(d1,d2), ri=Math.min(d1,d2); return Math.PI*(Re*Re-ri*ri); }, R.a,R.b);
+  return integral(x=>2*Math.PI*Math.abs(x-eje.c)*(R.f(x)-R.g(x)), R.a,R.b);
+}
+
+/* =====================================================================
+   4. BANCOS DE EJERCICIOS Y REGLA DE ASIGNACIÓN
+   ===================================================================== */
+// Ejercicio 1: región entre dos curvas, 0 ≤ x ≤ b (etapas 1, 3, 4 y 5).
+const BANCO_R=[
+  {f:"2x",    g:"x^2",    b:"2", fv:"2x",     gv:"x²",     M:4},
+  {f:"x",     g:"x^3",    b:"1", fv:"x",      gv:"x³",     M:1},
+  {f:"4-x^2", g:"4-2x",   b:"2", fv:"4 − x²", gv:"4 − 2x", M:4},
+  {f:"4x",    g:"x^3",    b:"2", fv:"4x",     gv:"x³",     M:8},
+  {f:"3x",    g:"x^2",    b:"3", fv:"3x",     gv:"x²",     M:9},
+  {f:"2x",    g:"x^3/2",  b:"2", fv:"2x",     gv:"x³/2",   M:4},
+  {f:"1-x^2", g:"1-x",    b:"1", fv:"1 − x²", gv:"1 − x",  M:1},
+  {f:"x^2",   g:"x^3",    b:"1", fv:"x²",     gv:"x³",     M:1}
+];
+// Ejercicio 2: base del sólido (entre y = g(x) y y = f(x), a ≤ x ≤ b) y forma de las secciones.
+const BANCO_S=[
+  {f:"4-x^2",       g:"0",            a:"-2", b:"2", forma:"cuadrado",
+   base:"la región entre la parábola y = 4 − x² y el eje x"},
+  {f:"sqrt(4-x^2)", g:"-sqrt(4-x^2)", a:"-2", b:"2", forma:"semicirculo",
+   base:"el disco x² + y² ≤ 4"},
+  {f:"x",           g:"0",            a:"0",  b:"3", forma:"equilatero",
+   base:"el triángulo de vértices (0, 0), (3, 0) y (3, 3)"},
+  {f:"x",           g:"x^2",          a:"0",  b:"1", forma:"cuadrado",
+   base:"la región entre y = x y y = x²"},
+  {f:"2x",          g:"x^2",          a:"0",  b:"2", forma:"semicirculo",
+   base:"la región entre y = 2x y y = x²"},
+  {f:"sqrt(1-x^2)", g:"-sqrt(1-x^2)", a:"-1", b:"1", forma:"cuadrado",
+   base:"el disco x² + y² ≤ 1"},
+  {f:"4-x^2",       g:"0",            a:"-2", b:"2", forma:"equilatero",
+   base:"la región entre la parábola y = 4 − x² y el eje x"},
+  {f:"2-x/2",       g:"0",            a:"0",  b:"4", forma:"semicirculo",
+   base:"el triángulo de vértices (0, 0), (4, 0) y (0, 2)"}
+];
+function ejeHorizontal(i,k){ return [0,-1,BANCO_R[i].M][k]; }        // etapa 3: y = k
+function ejeVertical(i,m){ const b=Number(BANCO_R[i].b); return [-1,-2,b,b+1][m]; } // etapa 4: x = c
+function asignacion(codigo){
+  const c=Number(codigo);
+  const i=Math.floor(c/29)%8, j=Math.floor(c/31)%8, k=Math.floor(c/7)%3, m=Math.floor(c/11)%4;
+  return {i:i, j:j, k:k, m:m, yk:ejeHorizontal(i,k), xc:ejeVertical(i,m)};
+}
+
+function fmt(v,d){
+  if(d===undefined) d=6;
+  if(!isFinite(v)) return "—";
+  if(Math.abs(v)<0.5*Math.pow(10,-d)) v=0;
+  let s=v.toFixed(d);
+  if(s.indexOf(".")>=0) s=s.replace(/0+$/,"").replace(/\.$/,"");
+  return s==="-0"?"0":s;
+}
+
+
+/* =====================================================================
+   5. MOTOR 3D MÍNIMO (proyección ortográfica y algoritmo del pintor)
+   ===================================================================== */
+function vista3D(){ return {yaw:-0.5, pitch:0.32, zoom:1}; }
+function rotar(p,c,v){
+  const X=p[0]-c[0], Y=p[1]-c[1], Z=p[2]-c[2];
+  const cy=Math.cos(v.yaw), sy=Math.sin(v.yaw), cp=Math.cos(v.pitch), sp=Math.sin(v.pitch);
+  const x1=X*cy+Z*sy, z1=-X*sy+Z*cy;
+  return [x1, Y*cp-z1*sp, Y*sp+z1*cp];
+}
+// polys: [{p:[[X,Y,Z],...], col:[r,g,b], a:alfa, borde:bool}]
+// lineas: [{p:[[X,Y,Z],[X,Y,Z]], col:"css", guion:bool, ancho}]
+// marco: lista de puntos que fija el centro y la escala (para que no salte la vista)
+function pintar3D(cv,polys,lineas,marco,v,etiquetas){
+  const dpr=window.devicePixelRatio||1, W=cv.clientWidth, H=cv.clientHeight||360;
+  cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
+  const ctx=cv.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0);
+  const oscuro=document.documentElement.getAttribute("data-tema")==="oscuro";
+  ctx.fillStyle=oscuro?"#14181a":"#ffffff"; ctx.fillRect(0,0,W,H);
+  if(!marco.length) return;
+  let mn=[Infinity,Infinity,Infinity], mx=[-Infinity,-Infinity,-Infinity];
+  for(const q of marco) for(let k=0;k<3;k++){ mn[k]=Math.min(mn[k],q[k]); mx[k]=Math.max(mx[k],q[k]); }
+  const c=[(mn[0]+mx[0])/2,(mn[1]+mx[1])/2,(mn[2]+mx[2])/2];
+  let rad=1e-9; for(const q of marco){ rad=Math.max(rad,Math.hypot(q[0]-c[0],q[1]-c[1],q[2]-c[2])); }
+  const s=0.46*Math.min(W,H)/rad*v.zoom, ox=W/2, oy=H/2;
+  const L=[-0.35,0.55,0.76];
+  const lista=[];
+  for(const P of polys){
+    const r=P.p.map(q=>rotar(q,c,v));
+    let z=0; for(const q of r) z+=q[2]; z/=r.length;
+    // normal por el método de Newell
+    let nx=0,ny=0,nz=0;
+    for(let k=0;k<r.length;k++){ const a=r[k], b=r[(k+1)%r.length];
+      nx+=(a[1]-b[1])*(a[2]+b[2]); ny+=(a[2]-b[2])*(a[0]+b[0]); nz+=(a[0]-b[0])*(a[1]+b[1]); }
+    const nn=Math.hypot(nx,ny,nz)||1;
+    const I=0.38+0.62*Math.abs((nx*L[0]+ny*L[1]+nz*L[2])/nn);
+    lista.push({r:r,z:z,I:I,P:P});
+  }
+  lista.sort((A,B)=>A.z-B.z);
+  for(const o of lista){
+    const col=o.P.col, I=o.I;
+    ctx.beginPath();
+    o.r.forEach((q,k)=>{ const X=ox+s*q[0], Y=oy-s*q[1]; if(k) ctx.lineTo(X,Y); else ctx.moveTo(X,Y); });
+    ctx.closePath();
+    ctx.fillStyle="rgba("+Math.round(col[0]*I)+","+Math.round(col[1]*I)+","+Math.round(col[2]*I)+","+(o.P.a==null?1:o.P.a)+")";
+    ctx.fill();
+    if(o.P.borde){ ctx.strokeStyle="rgba(0,0,0,"+(o.P.borde===2?0.55:0.18)+")"; ctx.lineWidth=o.P.borde===2?1:0.6; ctx.stroke(); }
+    else { ctx.strokeStyle=ctx.fillStyle; ctx.lineWidth=0.6; ctx.stroke(); }
+  }
+  for(const l of lineas||[]){
+    ctx.beginPath(); ctx.setLineDash(l.guion?[6,5]:[]);
+    l.p.forEach((q,k)=>{ const r=rotar(q,c,v), X=ox+s*r[0], Y=oy-s*r[1]; if(k) ctx.lineTo(X,Y); else ctx.moveTo(X,Y); });
+    ctx.strokeStyle=l.col; ctx.lineWidth=l.ancho||1.6; ctx.stroke(); ctx.setLineDash([]);
+  }
+  ctx.font="12px system-ui,sans-serif";
+  for(const e of etiquetas||[]){
+    const r=rotar(e.p,c,v); ctx.fillStyle=e.col||(oscuro?"#e8ecea":"#1e1e1e");
+    ctx.fillText(e.t, ox+s*r[0]+4, oy-s*r[1]-4);
+  }
+  ctx.fillStyle=oscuro?"#a3adaa":"#555c5a"; ctx.font="11px system-ui,sans-serif";
+  ctx.fillText("Arrastre para girar la vista", 10, H-10);
+}
+// Arrastre con ratón o dedo para girar
+function conectarArrastre(cv,v,redibujar){
+  let act=false, x0=0, y0=0;
+  cv.style.touchAction="none";
+  cv.addEventListener("pointerdown",e=>{ act=true; x0=e.clientX; y0=e.clientY; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener("pointermove",e=>{ if(!act) return;
+    v.yaw+= (e.clientX-x0)*0.01; v.pitch=Math.max(-1.5,Math.min(1.5,v.pitch+(e.clientY-y0)*0.01));
+    x0=e.clientX; y0=e.clientY; redibujar(); });
+  const fin=()=>{ act=false; };
+  cv.addEventListener("pointerup",fin); cv.addEventListener("pointercancel",fin);
+}
+
+// Tubo (disco, arandela o cascarón) alrededor de un eje horizontal y = k:
+// x entre x0 y x1, radios entre rIn y rOut, ángulo de th0 a th0 + Th.
+function tuboH(polys,k,x0,x1,rIn,rOut,th0,Th,segs,col,a,borde){
+  const P=(x,r,t)=>[x, k+r*Math.cos(t), r*Math.sin(t)];
+  tubo(polys,P,x0,x1,rIn,rOut,th0,Th,segs,col,a,borde);
+}
+// Alrededor de un eje vertical x = c: y entre y0 y y1.
+function tuboV(polys,c,y0,y1,rIn,rOut,th0,Th,segs,col,a,borde){
+  const P=(y,r,t)=>[c+r*Math.cos(t), y, r*Math.sin(t)];
+  tubo(polys,P,y0,y1,rIn,rOut,th0,Th,segs,col,a,borde);
+}
+function tubo(polys,P,s0,s1,rIn,rOut,th0,Th,segs,col,a,borde){
+  if(!(rOut>1e-12) || !(Math.abs(s1-s0)>1e-12)) return;
+  const n=Math.max(3,Math.ceil(segs*Th/(2*Math.PI)));
+  for(let j=0;j<n;j++){
+    const t0=th0+Th*j/n, t1=th0+Th*(j+1)/n;
+    polys.push({p:[P(s0,rOut,t0),P(s1,rOut,t0),P(s1,rOut,t1),P(s0,rOut,t1)],col:col,a:a,borde:borde});
+    if(rIn>1e-9) polys.push({p:[P(s0,rIn,t0),P(s1,rIn,t0),P(s1,rIn,t1),P(s0,rIn,t1)],col:col,a:a,borde:borde});
+    polys.push({p:[P(s0,rIn,t0),P(s0,rOut,t0),P(s0,rOut,t1),P(s0,rIn,t1)],col:col,a:a,borde:borde});
+    polys.push({p:[P(s1,rIn,t0),P(s1,rOut,t0),P(s1,rOut,t1),P(s1,rIn,t1)],col:col,a:a,borde:borde});
+  }
+  if(Th<2*Math.PI-1e-6){
+    for(const t of [th0,th0+Th])
+      polys.push({p:[P(s0,rIn,t),P(s1,rIn,t),P(s1,rOut,t),P(s0,rOut,t)],col:col,a:a,borde:borde});
+  }
+}
+
+/* =====================================================================
+   6. DIBUJO 2D
+   ===================================================================== */
+function pasoBonito(r){ const p=Math.pow(10,Math.floor(Math.log10(r/6))); for(const m of [1,2,5,10]) if(r/(m*p)<=8) return m*p; return 10*p; }
+function lienzo2D(cv,x0,x1,y0,y1){
+  const dpr=window.devicePixelRatio||1, W=cv.clientWidth, H=cv.clientHeight||300;
+  cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
+  const ctx=cv.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0);
+  const osc=document.documentElement.getAttribute("data-tema")==="oscuro";
+  const col={fondo:osc?"#14181a":"#fff", rej:osc?"#252b2f":"#eceff0", eje:osc?"#a3adaa":"#555c5a", txt:osc?"#e8ecea":"#1e1e1e"};
+  ctx.fillStyle=col.fondo; ctx.fillRect(0,0,W,H);
+  const m={l:38,r:14,t:12,b:26};
+  // misma escala en los dos ejes, si cabe razonablemente
+  let sx=(W-m.l-m.r)/(x1-x0), sy=(H-m.t-m.b)/(y1-y0);
+  const ratio=sx/sy;
+  if(ratio>1 && ratio<4){ const s=sy, cx=(x0+x1)/2, half=(W-m.l-m.r)/s/2; x0=cx-half; x1=cx+half; sx=s; }
+  else if(ratio<=1 && ratio>0.25){ const s=sx, cy=(y0+y1)/2, half=(H-m.t-m.b)/s/2; y0=cy-half; y1=cy+half; sy=s; }
+  const X=x=>m.l+(x-x0)*sx, Y=y=>H-m.b-(y-y0)*sy;
+  ctx.font="11px system-ui,sans-serif"; ctx.lineWidth=1;
+  const px=pasoBonito(x1-x0), py=pasoBonito(y1-y0);
+  ctx.strokeStyle=col.rej;
+  for(let x=Math.ceil(x0/px)*px;x<=x1;x+=px){ ctx.beginPath(); ctx.moveTo(X(x),Y(y0)); ctx.lineTo(X(x),Y(y1)); ctx.stroke(); }
+  for(let y=Math.ceil(y0/py)*py;y<=y1;y+=py){ ctx.beginPath(); ctx.moveTo(X(x0),Y(y)); ctx.lineTo(X(x1),Y(y)); ctx.stroke(); }
+  ctx.strokeStyle=col.eje; ctx.fillStyle=col.eje;
+  if(y0<=0&&y1>=0){ ctx.beginPath(); ctx.moveTo(X(x0),Y(0)); ctx.lineTo(X(x1),Y(0)); ctx.stroke(); }
+  if(x0<=0&&x1>=0){ ctx.beginPath(); ctx.moveTo(X(0),Y(y0)); ctx.lineTo(X(0),Y(y1)); ctx.stroke(); }
+  const yl=Math.min(Math.max(0,y0),y1), xl=Math.min(Math.max(0,x0),x1);
+  for(let x=Math.ceil(x0/px)*px;x<=x1+1e-9;x+=px){ if(Math.abs(x)<1e-9) continue; ctx.fillText(fmt(x,3),X(x)-6,Math.min(H-4,Y(yl)+14)); }
+  for(let y=Math.ceil(y0/py)*py;y<=y1+1e-9;y+=py){ if(Math.abs(y)<1e-9) continue; ctx.fillText(fmt(y,3),Math.max(2,X(xl)-30),Y(y)+4); }
+  return {ctx:ctx,X:X,Y:Y,W:W,H:H,x0:x0,x1:x1,y0:y0,y1:y1,col:col};
+}
+function rellenarRegion(L,R,estilo){
+  const ctx=L.ctx, N=200; ctx.beginPath();
+  for(let i=0;i<=N;i++){ const x=R.a+(R.b-R.a)*i/N; const px=L.X(x), py=L.Y(R.f(x)); if(i) ctx.lineTo(px,py); else ctx.moveTo(px,py); }
+  for(let i=N;i>=0;i--){ const x=R.a+(R.b-R.a)*i/N; ctx.lineTo(L.X(x),L.Y(R.g(x))); }
+  ctx.closePath(); ctx.fillStyle=estilo||"rgba(200,230,210,.75)"; ctx.fill();
+}
+function curvas(L,R){
+  const ctx=L.ctx, N=300;
+  for(const [fn,c] of [[R.f,"#a01e28"],[R.g,"#00549f"]]){
+    ctx.beginPath();
+    for(let i=0;i<=N;i++){ const x=R.a+(R.b-R.a)*i/N; const px=L.X(x), py=L.Y(fn(x)); if(i) ctx.lineTo(px,py); else ctx.moveTo(px,py); }
+    ctx.strokeStyle=c; ctx.lineWidth=2.2; ctx.stroke();
+  }
+  ctx.lineWidth=1;
+}
+function rect(L,x0,y0,x1,y1,fill,stroke){
+  const ctx=L.ctx, X0=L.X(x0), X1=L.X(x1), Y0=L.Y(y0), Y1=L.Y(y1);
+  ctx.beginPath(); ctx.rect(Math.min(X0,X1),Math.min(Y0,Y1),Math.abs(X1-X0),Math.abs(Y1-Y0));
+  if(fill){ ctx.fillStyle=fill; ctx.fill(); } if(stroke){ ctx.strokeStyle=stroke; ctx.stroke(); }
+}
+function flecha(L,x0,y0,x1,y1,col,txt){
+  const ctx=L.ctx, a=[L.X(x0),L.Y(y0)], b=[L.X(x1),L.Y(y1)];
+  ctx.strokeStyle=col; ctx.fillStyle=col; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke();
+  const ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
+  ctx.beginPath(); ctx.moveTo(b[0],b[1]); ctx.lineTo(b[0]-8*Math.cos(ang-0.4),b[1]-8*Math.sin(ang-0.4));
+  ctx.lineTo(b[0]-8*Math.cos(ang+0.4),b[1]-8*Math.sin(ang+0.4)); ctx.closePath(); ctx.fill();
+  if(txt){ ctx.font="bold 12px system-ui,sans-serif"; ctx.fillText(txt,(a[0]+b[0])/2+5,(a[1]+b[1])/2-5); }
+  ctx.lineWidth=1;
+}
+function ventana(R,extraX,extraY){
+  let x0=Math.min(R.a,...extraX), x1=Math.max(R.b,...extraX);
+  let y0=Math.min(R.ymin,0,...extraY), y1=Math.max(R.ymax,0,...extraY);
+  const dx=(x1-x0)*0.08||1, dy=(y1-y0)*0.08||1;
+  return [x0-dx,x1+dx,y0-dy,y1+dy];
+}
+
+/* =====================================================================
+   7. INTERFAZ
+   ===================================================================== */
+const $=id=>document.getElementById(id);
+const ALMACEN="vol-uis:";
+function guardar(k,v){ try{ localStorage.setItem(ALMACEN+k,v); }catch(e){} }
+function leer(k){ try{ return localStorage.getItem(ALMACEN+k); }catch(e){ return null; } }
+function tarjeta(clase,k,n){ return '<div class="v '+clase+'"><div class="k">'+k+'</div><div class="n">'+n+'</div></div>'; }
+function aviso(txt,tipo){ return '<div class="aviso'+(tipo?' '+tipo:'')+'">'+txt+'</div>'; }
+
+// Pestañas
+document.querySelectorAll("nav.tabs button").forEach(b=>b.addEventListener("click",()=>abrir(b.dataset.p)));
+function abrir(p){
+  document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.p===p));
+  document.querySelectorAll(".panel").forEach(s=>s.classList.toggle("on",s.id==="p-"+p));
+  redibujarTodo();
+}
+// Tema
+(function(){
+  const t=leer("tema"); if(t) document.documentElement.setAttribute("data-tema",t);
+  $("btnTema").addEventListener("click",()=>{
+    const o=document.documentElement.getAttribute("data-tema")==="oscuro"?"claro":"oscuro";
+    document.documentElement.setAttribute("data-tema",o); guardar("tema",o); redibujarTodo(); });
+})();
+
+// Presets de regiones (Ejercicio 1) y de bases (Ejercicio 2)
+function llenarPresets(sel,banco,tipo){
+  sel.innerHTML="";
+  banco.forEach((r,i)=>{ const o=document.createElement("option"); o.value=i;
+    o.textContent = tipo==="R" ? ("R"+i+": y = "+r.fv+" y y = "+r.gv+", 0 ≤ x ≤ "+r.b)
+                               : ("S"+i+": base "+r.base.replace(/^la |^el /,"")+"; "+FORMAS[r.forma].nom.split(" (")[0]);
+    sel.appendChild(o); });
+  const o=document.createElement("option"); o.value="libre"; o.textContent="Otra región (escríbala abajo)"; sel.appendChild(o);
+}
+// enlaza un deslizador con su caja numérica
+function pareja(rng,num,cb){
+  rng.addEventListener("input",()=>{ num.value=rng.value; cb(); });
+  num.addEventListener("change",()=>{ let v=Math.round(Number(num.value)); if(!isFinite(v)) v=Number(rng.value);
+    v=Math.max(Number(rng.min),Math.min(Number(rng.max),v)); num.value=v; rng.value=v; cb(); });
+}
+function fijarN(id,n){ $(id+"N").value=n; $(id+"Nr").value=n; }
+function ajustarI(id){ const n=Number($(id+"N").value); const r=$(id+"Ir"); r.max=n; if(Number(r.value)>n) r.value=n; $(id+"I").value=r.value; }
+
+/* ---------------- Pestaña Áreas ---------------- */
+const A={};
+function leerArea(){
+  const R=crearRegion($("aF").value,$("aG").value,$("aA").value,$("aB").value);
+  return R;
+}
+function dibujarArea(){
+  const err=$("aErr"); err.innerHTML="";
+  let R; try{ R=leerArea(); }catch(e){ err.innerHTML=aviso("Revise los datos: "+e.message,"err"); return; }
+  ajustarI("a");
+  const fr=$("aFr").value, n=Number($("aN").value), i=Number($("aI").value);
+  const L=lienzo2D($("aCv"),...ventana(R,[],[]));
+  rellenarRegion(L,R,"rgba(200,230,210,.55)");
+  // elementos
+  for(let k=1;k<=n;k++){
+    const el=franjaArea(R,fr,n,k), sel=k===i;
+    const fill=sel?"rgba(196,150,40,.85)":"rgba(0,103,71,.18)", st=sel?"#7a5a10":"rgba(0,70,50,.55)";
+    if(fr==="x") rect(L,el.e.u,el.base0,el.e.v,el.base1,fill,st);
+    else if(isFinite(el.base0)) rect(L,el.base0,el.e.u,el.base1,el.e.v,fill,st);
+  }
+  curvas(L,R);
+  const el=franjaArea(R,fr,n,i), d=fr==="x"?"Δx":"Δy", v=fr==="x"?"x":"y";
+  const S=sumaArea(R,fr,n), Ex=areaExacta(R);
+  $("aRes").innerHTML=
+    tarjeta("",d+" = ancho de cada franja",fmt(el.e.d))+
+    tarjeta("","Franja i = "+i+": punto medio "+v+"ᵢ*",fmt(el.e.m))+
+    tarjeta("",fr==="x"?"Altura f(xᵢ*) − g(xᵢ*)":"Largo x_der − x_izq",fmt(el.alto))+
+    tarjeta("I","Área de la franja ΔA = altura·"+d,fmt(el.dA))+
+    tarjeta("R","Suma de las n = "+n+" franjas",fmt(S))+
+    tarjeta("U","Área A = ∫ (integral)",fmt(Ex))+
+    tarjeta("E","Suma − área",fmt(S-Ex));
+  let av="";
+  if(R.invertida) av+=aviso("En parte del intervalo g(x) > f(x): la curva de arriba debe escribirse en f. Así la «altura» sale negativa.","err");
+  if(fr==="y" && el.piezas>1) av+=aviso("A esta altura la franja horizontal corta la región en más de un pedazo: con franjas horizontales hay que partir la región.","err");
+  $("aAv").innerHTML=av;
+  let t="<thead><tr><th>i</th><th>"+v+"ᵢ*</th><th>"+(fr==="x"?"altura":"largo")+"</th><th>ΔA</th><th>suma acumulada</th></tr></thead><tbody>", ac=0;
+  if(n<=100) for(let k=1;k<=n;k++){ const q=franjaArea(R,fr,n,k); ac+=q.dA; t+="<tr><td>"+k+"</td><td>"+fmt(q.e.m)+"</td><td>"+fmt(q.alto)+"</td><td>"+fmt(q.dA)+"</td><td>"+fmt(ac)+"</td></tr>"; }
+  $("aTbl").innerHTML=t+"</tbody>";
+}
+
+/* ---------------- Pestaña Secciones ---------------- */
+const vS=vista3D(); vS.yaw=-0.55; vS.pitch=0.6;
+function dibujarSec(){
+  const err=$("sErr"); err.innerHTML="";
+  let R; try{ R=crearRegion($("sF").value,$("sG").value,$("sA").value,$("sB").value); }catch(e){ err.innerHTML=aviso("Revise los datos: "+e.message,"err"); return; }
+  ajustarI("s");
+  const forma=$("sForma").value, n=Number($("sN").value), i=Number($("sI").value), modo=$("sModo").value;
+  $("sFormaTxt").textContent=FORMAS[forma].texto;
+  // vista de la base (2D)
+  const L=lienzo2D($("sCv2"),...ventana(R,[],[]));
+  rellenarRegion(L,R,"rgba(200,230,210,.55)");
+  for(let k=1;k<=n;k++){ const q=seccion(R,forma,n,k), e=q.e, sel=k===i;
+    rect(L,e.u,R.g(e.m),e.v,R.f(e.m),sel?"rgba(196,150,40,.85)":"rgba(0,103,71,.15)",sel?"#7a5a10":"rgba(0,70,50,.5)"); }
+  curvas(L,R);
+  // sólido (3D): X = x, Z = y de la base, Y = altura de la sección
+  const polys=[], marco=[], lineas=[];
+  const piso=[]; const N=80;
+  for(let k=0;k<=N;k++){ const x=R.a+(R.b-R.a)*k/N; piso.push([x,0,-R.f(x)]); }
+  for(let k=N;k>=0;k--){ const x=R.a+(R.b-R.a)*k/N; piso.push([x,0,-R.g(x)]); }
+  const verde=[120,190,150], ocre=[214,166,52];
+  function losa(x0,x1,xm,col,a,borde){
+    const g=R.g(xm), f=R.f(xm), s=f-g; if(!(s>0)) return;
+    const m=(f+g)/2; let pol;
+    if(forma==="cuadrado") pol=[[g,0],[f,0],[f,s],[g,s]];
+    else if(forma==="equilatero") pol=[[g,0],[f,0],[m,s*Math.sqrt(3)/2]];
+    else if(forma==="isosceles") pol=[[g,0],[f,0],[g,s]];
+    else { pol=[]; for(let k=0;k<=16;k++){ const t=Math.PI*k/16; pol.push([m+(s/2)*Math.cos(t),(s/2)*Math.sin(t)]); } }
+    for(let k=0;k<pol.length;k++){ const p=pol[k], q=pol[(k+1)%pol.length];
+      polys.push({p:[[x0,p[1],-p[0]],[x1,p[1],-p[0]],[x1,q[1],-q[0]],[x0,q[1],-q[0]]],col:col,a:a,borde:borde}); }
+    polys.push({p:pol.map(p=>[x0,p[1],-p[0]]),col:col,a:a,borde:borde});
+    polys.push({p:pol.map(p=>[x1,p[1],-p[0]]),col:col,a:a,borde:borde});
+    for(const p of pol){ marco.push([x0,p[1],-p[0]]); marco.push([x1,p[1],-p[0]]); }
+  }
+  // marco fijo: sólido liso
+  { const M=60; for(let k=1;k<=M;k++){ const e=elementoIntervalo(R.a,R.b,M,k); const g=R.g(e.m), f=R.f(e.m), s=Math.max(0,f-g);
+      marco.push([e.m,0,-g],[e.m,0,-f],[e.m,s,-(f+g)/2]); } }
+  for(const p of piso) marco.push(p);
+  const sel=seccion(R,forma,n,i);
+  if(modo==="liso"){ const M=72; for(let k=1;k<=M;k++){ const e=elementoIntervalo(R.a,R.b,M,k); losa(e.u,e.v,e.m,verde,1,0); } }
+  else if(modo==="todas"){ for(let k=1;k<=n;k++){ const e=elementoIntervalo(R.a,R.b,n,k); losa(e.u,e.v,e.m,k===i?ocre:verde,1,k===i?2:1); } }
+  else losa(sel.e.u,sel.e.v,sel.e.m,ocre,1,2);
+  lineas.push({p:piso.concat([piso[0]]),col:"#a01e28",ancho:1.4});
+  const xa=Math.min(R.a,0), xb=Math.max(R.b,0);
+  lineas.push({p:[[xa-0.15*(xb-xa),0,0],[xb+0.15*(xb-xa),0,0]],col:"#555c5a",ancho:1});
+  // el piso se pinta primero (debajo de todo)
+  polys.unshift({p:piso,col:[248,222,224],a:0.55,borde:0});
+  pintar3D($("sCv3"),polys,lineas,marco,vS,[{p:[xb+0.17*(xb-xa),0,0],t:"x"}]);
+  // lecturas
+  const Sm=sumaSecciones(R,forma,n), V=volSecciones(R,forma);
+  $("sRes").innerHTML=
+    tarjeta("","Δx = grosor de cada losa",fmt(sel.e.d))+
+    tarjeta("","Losa i = "+i+": punto medio xᵢ*",fmt(sel.e.m))+
+    tarjeta("","Lado de la sección s(xᵢ*) = f − g",fmt(sel.s))+
+    tarjeta("","Área de la sección A(xᵢ*)",fmt(sel.A))+
+    tarjeta("I","Volumen de la losa ΔV = A(xᵢ*)·Δx",fmt(sel.dV))+
+    tarjeta("R","Suma de las n = "+n+" losas",fmt(Sm))+
+    tarjeta("U","Volumen V = ∫ A(x) dx",fmt(V))+
+    tarjeta("E","Suma − volumen",fmt(Sm-V));
+  $("sAv").innerHTML = R.invertida? aviso("En parte del intervalo g(x) > f(x): escriba en f el borde de arriba de la base.","err") : "";
+  let t="<thead><tr><th>i</th><th>xᵢ*</th><th>s(xᵢ*)</th><th>A(xᵢ*)</th><th>ΔV</th><th>suma acumulada</th></tr></thead><tbody>", ac=0;
+  for(let k=1;k<=n;k++){ const q=seccion(R,forma,n,k); ac+=q.dV; t+="<tr><td>"+k+"</td><td>"+fmt(q.e.m)+"</td><td>"+fmt(q.s)+"</td><td>"+fmt(q.A)+"</td><td>"+fmt(q.dV)+"</td><td>"+fmt(ac)+"</td></tr>"; }
+  $("sTbl").innerHTML=t+"</tbody>";
+}
+
+/* ---------------- Pestaña Revolución ---------------- */
+const vR=vista3D();
+function leerEje(){ const v=evalNum($("rEv").value); return $("rEje").value==="h"? {tipo:"h",k:v} : {tipo:"v",c:v}; }
+function dibujarRev(){
+  const err=$("rErr"); err.innerHTML="";
+  let R,eje; try{ R=crearRegion($("rF").value,$("rG").value,$("rA").value,$("rB").value); eje=leerEje(); }
+  catch(e){ err.innerHTML=aviso("Revise los datos: "+e.message,"err"); return; }
+  ajustarI("r");
+  const fr=$("rFr").value, n=Number($("rN").value), i=Number($("rI").value), modo=$("rModo").value;
+  const Th=Number($("rTh").value)*Math.PI/180; $("rThEti").textContent=$("rTh").value+"°";
+  const met=metodo(eje,fr);
+  $("rEvEti").textContent = eje.tipo==="h" ? "y =" : "x =";
+  $("rMet").innerHTML = "<b>"+(met==="arandelas"?"Discos o arandelas":"Cascarones cilíndricos")+"</b>: eje "+
+    (eje.tipo==="h"?"horizontal y = "+fmt(eje.k):"vertical x = "+fmt(eje.c))+" y franjas "+(fr==="x"?"verticales (dx)":"horizontales (dy)")+
+    (met==="arandelas" ? ": la franja es perpendicular al eje y al girar barre un disco o una arandela."
+                       : ": la franja es paralela al eje y al girar barre un tubo (cascarón).");
+  const corta=ejeCorta(R,eje);
+  // ----- 2D
+  const ex=eje.tipo==="v"?[eje.c]:[], ey=eje.tipo==="h"?[eje.k]:[];
+  const L=lienzo2D($("rCv2"),...ventana(R,ex,ey));
+  rellenarRegion(L,R,"rgba(200,230,210,.55)");
+  for(let k=1;k<=n;k++){ const q=elementoRev(R,eje,fr,n,k), sel=k===i;
+    const fill=sel?"rgba(196,150,40,.85)":"rgba(0,103,71,.15)", st=sel?"#7a5a10":"rgba(0,70,50,.5)";
+    if(fr==="x") rect(L,q.e.u,q.y0,q.e.v,q.y1,fill,st); else if(!q.vacio) rect(L,q.x0,q.e.u,q.x1,q.e.v,fill,st); }
+  curvas(L,R);
+  const ctx=L.ctx; ctx.setLineDash([7,5]); ctx.strokeStyle="#00549f"; ctx.lineWidth=2; ctx.beginPath();
+  if(eje.tipo==="h"){ ctx.moveTo(L.X(L.x0),L.Y(eje.k)); ctx.lineTo(L.X(L.x1),L.Y(eje.k)); }
+  else { ctx.moveTo(L.X(eje.c),L.Y(L.y0)); ctx.lineTo(L.X(eje.c),L.Y(L.y1)); }
+  ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth=1;
+  const q=elementoRev(R,eje,fr,n,i);
+  // radios en la vista plana
+  if(met==="arandelas" && !q.vacio){
+    if(fr==="x"){ const ye=Math.abs(q.y1-eje.k)>=Math.abs(q.y0-eje.k)?q.y1:q.y0, yi=ye===q.y1?q.y0:q.y1;
+      flecha(L,q.e.m-q.e.d*0.22,eje.k,q.e.m-q.e.d*0.22,ye,"#a01e28","R"); if(q.rint>1e-9) flecha(L,q.e.m+q.e.d*0.22,eje.k,q.e.m+q.e.d*0.22,yi,"#00549f","r"); }
+    else { const xe=Math.abs(q.x1-eje.c)>Math.abs(q.x0-eje.c)?q.x1:q.x0, xi=xe===q.x1?q.x0:q.x1;
+      flecha(L,eje.c,q.e.m+q.e.d*0.22,xe,q.e.m+q.e.d*0.22,"#a01e28","R"); if(q.rint>1e-9) flecha(L,eje.c,q.e.m-q.e.d*0.22,xi,q.e.m-q.e.d*0.22,"#00549f","r"); }
+  } else if(!q.vacio){
+    if(fr==="x") flecha(L,eje.c,(q.y0+q.y1)/2,q.e.m,(q.y0+q.y1)/2,"#a01e28","p");
+    else flecha(L,(q.x0+q.x1)/2,eje.k,(q.x0+q.x1)/2,q.e.m,"#a01e28","p");
+  }
+  // ----- 3D
+  const polys=[], marco=[], lineas=[];
+  const verde=[120,190,150], ocre=[214,166,52];
+  // ángulo inicial: el giro empieza en el plano de la región
+  const lado = eje.tipo==="h" ? ((R.ymin+R.ymax)/2>=eje.k?0:Math.PI) : ((R.a+R.b)/2>=eje.c?0:Math.PI);
+  function pieza(el,col,a,borde,segs){
+    if(el.vacio) return;
+    if(el.met==="arandelas"){
+      if(eje.tipo==="h") tuboH(polys,eje.k,el.e.u,el.e.v,el.rint,el.Rext,lado,Th,segs,col,a,borde);
+      else tuboV(polys,eje.c,el.e.u,el.e.v,el.rint,el.Rext,lado,Th,segs,col,a,borde);
+    } else {
+      const rIn=Math.min(el.r0,el.r1), rOut=Math.max(el.r0,el.r1);
+      if(eje.tipo==="v") tuboV(polys,eje.c,el.y0,el.y1,rIn,rOut,lado,Th,segs,col,a,borde);
+      else tuboH(polys,eje.k,el.x0,el.x1,rIn,rOut,lado,Th,segs,col,a,borde);
+    }
+  }
+  // marco: sólido completo
+  { const M=40; for(let k=1;k<=M;k++){ const e=elementoRev(R,eje,"x",M,k), x=e.e.m;
+      for(const yy of [R.f(x),R.g(x)]){
+        if(eje.tipo==="h"){ const r=Math.abs(yy-eje.k); marco.push([x,eje.k+r,0],[x,eje.k-r,0],[x,eje.k,r],[x,eje.k,-r]); }
+        else { const r=Math.abs(x-eje.c); marco.push([eje.c+r,yy,0],[eje.c-r,yy,0],[eje.c,yy,r],[eje.c,yy,-r]); } } } }
+  if(!corta){
+    if(modo==="liso"){ const M=Math.max(48,n); for(let k=1;k<=M;k++) pieza(elementoRev(R,eje,fr,M,k),verde,1,0,40); }
+    else if(modo==="todas"){ const segs=n>40?24:36; for(let k=1;k<=n;k++) pieza(elementoRev(R,eje,fr,n,k),k===i?ocre:verde,1,k===i?2:1,segs); }
+    else pieza(q,ocre,1,2,48);
+  }
+  // región plana y eje
+  const reg=[]; const N=80;
+  for(let k=0;k<=N;k++){ const x=R.a+(R.b-R.a)*k/N; reg.push([x,R.f(x),0]); }
+  for(let k=N;k>=0;k--){ const x=R.a+(R.b-R.a)*k/N; reg.push([x,R.g(x),0]); }
+  reg.push(reg[0]);
+  lineas.push({p:reg,col:"#a01e28",ancho:1.6});
+  let bx=[Infinity,-Infinity], by=[Infinity,-Infinity]; for(const p of marco){ bx[0]=Math.min(bx[0],p[0]); bx[1]=Math.max(bx[1],p[0]); by[0]=Math.min(by[0],p[1]); by[1]=Math.max(by[1],p[1]); }
+  if(eje.tipo==="h") lineas.push({p:[[bx[0]-0.1*(bx[1]-bx[0]),eje.k,0],[bx[1]+0.1*(bx[1]-bx[0]),eje.k,0]],col:"#00549f",guion:true,ancho:2});
+  else lineas.push({p:[[eje.c,by[0]-0.1*(by[1]-by[0]),0],[eje.c,by[1]+0.1*(by[1]-by[0]),0]],col:"#00549f",guion:true,ancho:2});
+  pintar3D($("rCv3"),polys,lineas,marco,vR,[]);
+  // ----- lecturas
+  const d=fr==="x"?"Δx":"Δy", v=fr==="x"?"x":"y";
+  const Sm=sumaRev(R,eje,fr,n), V=volRev(R,eje);
+  let h=tarjeta("",d+" = grosor de cada elemento",fmt(q.e.d))+tarjeta("","Elemento i = "+i+": punto medio "+v+"ᵢ*",fmt(q.e.m));
+  if(met==="arandelas"){
+    h+=tarjeta("","Radio exterior R",fmt(q.Rext))+tarjeta("","Radio interior r"+(q.rint<1e-9?" (disco)":""),fmt(q.rint))+
+       tarjeta("I","ΔV = π(R² − r²)·"+d,fmt(q.dV));
+  } else {
+    h+=tarjeta("","Radio p (distancia al eje)",fmt(q.radio))+tarjeta("","Altura h del cascarón",fmt(q.alto))+
+       tarjeta("","Cascarón desenrollado: 2πp × h × "+d,fmt(2*Math.PI*q.radio)+" × "+fmt(q.alto)+" × "+fmt(q.e.d))+
+       tarjeta("I","ΔV = 2π·p·h·"+d,fmt(q.dV));
+  }
+  h+=tarjeta("R","Suma de los n = "+n+" elementos",fmt(Sm))+tarjeta("U","Volumen V (integral)",fmt(V))+tarjeta("E","Suma − volumen",fmt(Sm-V));
+  $("rRes").innerHTML=corta? "" : h;
+  let av="";
+  if(corta) av+=aviso("El eje atraviesa la región. Elija un eje que no la corte (en el borde o fuera de ella).","err");
+  if(R.invertida) av+=aviso("En parte del intervalo g(x) > f(x): escriba en f la curva de arriba.","err");
+  if(fr==="y"){ for(let k=1;k<=n;k++){ const c=corteH(R,elementoIntervalo(R.ymin,R.ymax,n,k).m); if(c&&c.piezas>1){ av+=aviso("Alguna franja horizontal corta la región en dos pedazos: con franjas horizontales esta región debe partirse.","err"); break; } } }
+  $("rAv").innerHTML=av;
+  let t="<thead><tr><th>i</th><th>"+v+"ᵢ*</th>"+(met==="arandelas"?"<th>R</th><th>r</th>":"<th>p</th><th>h</th>")+"<th>ΔV</th><th>suma acumulada</th></tr></thead><tbody>", ac=0;
+  if(!corta) for(let k=1;k<=n;k++){ const z=elementoRev(R,eje,fr,n,k); ac+=z.dV;
+    t+="<tr><td>"+k+"</td><td>"+fmt(z.e.m)+"</td><td>"+fmt(z.met==="arandelas"?z.Rext:z.radio)+"</td><td>"+fmt(z.met==="arandelas"?z.rint:z.alto)+"</td><td>"+fmt(z.dV)+"</td><td>"+fmt(ac)+"</td></tr>"; }
+  $("rTbl").innerHTML=t+"</tbody>";
+}
+
+/* ---------------- Mi asignación ---------------- */
+function mostrarAsignacion(){
+  const cod=$("codigo").value.trim(), out=$("salidaAsig");
+  if(!/^\d{7,10}$/.test(cod)){ out.innerHTML=aviso("Escriba su código estudiantil completo (solo dígitos).","err"); return; }
+  guardar("codigo",cod);
+  const a=asignacion(cod), r=BANCO_R[a.i], s=BANCO_S[a.j];
+  const marcas=JSON.parse(leer("avance-"+cod)||"{}");
+  let h=aviso("Código <b>"+cod+"</b>. Copie estos datos en la primera hoja de su taller.","ok");
+  h+='<div class="asig-caja"><div class="cab"><span>Ejercicio 1 <small>(etapas 1, 3, 4 y 5) · región R'+a.i+'</small></span></div><div class="cuerpo">'+
+     '<p>La región <b>R</b> está acotada por las curvas <span class="mat">y = '+r.fv+'</span> y <span class="mat">y = '+r.gv+'</span>, con <span class="mat">0 ≤ x ≤ '+r.b+'</span>.</p>'+
+     '<p><b>Etapa 1</b> (área): <button class="btn" data-c="e1">Cargar en Áreas</button></p>'+
+     '<p><b>Etapa 3</b> (discos o arandelas): R gira alrededor de la recta <span class="mat">y = '+a.yk+'</span>. <button class="btn" data-c="e3">Cargar en Revolución</button></p>'+
+     '<p><b>Etapa 4</b> (cascarones): R gira alrededor de la recta <span class="mat">x = '+a.xc+'</span>. <button class="btn" data-c="e4">Cargar en Revolución</button></p>'+
+     '<p><b>Etapa 5</b> (dos métodos): R gira alrededor del eje y (<span class="mat">x = 0</span>). <button class="btn" data-c="e5">Cargar en Revolución</button></p>'+
+     '</div></div>';
+  h+='<div class="asig-caja"><div class="cab"><span>Ejercicio 2 <small>(etapa 2) · sólido S'+a.j+'</small></span></div><div class="cuerpo">'+
+     '<p>La base del sólido es '+s.base+'. Las secciones transversales perpendiculares al eje x son <b>'+FORMAS[s.forma].nom+'</b>, con el lado s apoyado en la base.</p>'+
+     '<p><b>Etapa 2</b> (secciones transversales): <button class="btn" data-c="e2">Cargar en Secciones</button></p></div></div>';
+  h+='<div class="card"><h2>Mi avance</h2><div class="avance">'+[1,2,3,4,5].map(k=>'<label class="chk"><input type="checkbox" data-m="'+k+'"'+(marcas[k]?" checked":"")+'> Etapa '+k+'</label>').join("")+
+     '</div><p class="nota">Las marcas se guardan solo en este navegador.</p></div>';
+  out.innerHTML=h;
+  out.querySelectorAll("button[data-c]").forEach(b=>b.addEventListener("click",()=>cargarEtapa(b.dataset.c,a)));
+  out.querySelectorAll("input[data-m]").forEach(c=>c.addEventListener("change",()=>{ marcas[c.dataset.m]=c.checked; guardar("avance-"+cod,JSON.stringify(marcas)); }));
+}
+function cargarEtapa(e,a){
+  const r=BANCO_R[a.i];
+  if(e==="e1"){ $("aPre").value=a.i; ponerRegion("a",r); $("aFr").value="x"; fijarN("a",4); $("aIr").value=1; abrir("area"); return; }
+  if(e==="e2"){ const s=BANCO_S[a.j]; $("sPre").value=a.j; $("sF").value=s.f; $("sG").value=s.g; $("sA").value=s.a; $("sB").value=s.b; $("sForma").value=s.forma;
+    fijarN("s",4); $("sIr").value=1; $("sModo").value="todas"; abrir("sec"); return; }
+  $("rPre").value=a.i; ponerRegion("r",r); $("rFr").value="x"; fijarN("r",10); $("rIr").value=5; $("rModo").value="todas"; $("rTh").value=300;
+  if(e==="e3"){ $("rEje").value="h"; $("rEv").value=a.yk; }
+  if(e==="e4"){ $("rEje").value="v"; $("rEv").value=a.xc; }
+  if(e==="e5"){ $("rEje").value="v"; $("rEv").value=0; }
+  abrir("rev");
+}
+function ponerRegion(p,r){ $(p+"F").value=r.f; $(p+"G").value=r.g; $(p+"A").value="0"; $(p+"B").value=r.b; }
+
+/* ---------------- Arranque ---------------- */
+function redibujarTodo(){
+  if($("p-area").classList.contains("on")) dibujarArea();
+  if($("p-sec").classList.contains("on")) dibujarSec();
+  if($("p-rev").classList.contains("on")) dibujarRev();
+}
+(function iniciar(){
+  llenarPresets($("aPre"),BANCO_R,"R"); llenarPresets($("rPre"),BANCO_R,"R"); llenarPresets($("sPre"),BANCO_S,"S");
+  const fs=$("sForma"); for(const k in FORMAS){ const o=document.createElement("option"); o.value=k; o.textContent=FORMAS[k].nom; fs.appendChild(o); }
+  $("aPre").addEventListener("change",()=>{ const v=$("aPre").value; if(v!=="libre") ponerRegion("a",BANCO_R[v]); dibujarArea(); });
+  $("rPre").addEventListener("change",()=>{ const v=$("rPre").value; if(v!=="libre") ponerRegion("r",BANCO_R[v]); dibujarRev(); });
+  $("sPre").addEventListener("change",()=>{ const v=$("sPre").value; if(v!=="libre"){ const s=BANCO_S[v]; $("sF").value=s.f; $("sG").value=s.g; $("sA").value=s.a; $("sB").value=s.b; $("sForma").value=s.forma; } dibujarSec(); });
+  for(const p of ["a","s","r"]){
+    const cb={a:dibujarArea,s:dibujarSec,r:dibujarRev}[p];
+    pareja($(p+"Nr"),$(p+"N"),cb); pareja($(p+"Ir"),$(p+"I"),cb);
+    for(const id of ["F","G","A","B"]) $(p+id).addEventListener("change",()=>{ $(p+"Pre").value="libre"; cb(); });
+  }
+  ["aFr"].forEach(id=>$(id).addEventListener("change",dibujarArea));
+  ["sForma","sModo"].forEach(id=>$(id).addEventListener("change",dibujarSec));
+  ["rFr","rEje","rModo"].forEach(id=>$(id).addEventListener("change",dibujarRev));
+  $("rEv").addEventListener("change",dibujarRev); $("rTh").addEventListener("input",dibujarRev);
+  conectarArrastre($("sCv3"),vS,dibujarSec); conectarArrastre($("rCv3"),vR,dibujarRev);
+  for(const [p,v,f] of [["s",vS,dibujarSec],["r",vR,dibujarRev]]){
+    $(p+"Mas").addEventListener("click",()=>{ v.zoom*=1.2; f(); });
+    $(p+"Menos").addEventListener("click",()=>{ v.zoom/=1.2; f(); });
+    $(p+"Ini").addEventListener("click",()=>{ const w=vista3D(); v.yaw=(p==="s"?-0.55:w.yaw); v.pitch=(p==="s"?0.6:w.pitch); v.zoom=1; f(); });
+  }
+  $("btnBuscar").addEventListener("click",mostrarAsignacion);
+  $("codigo").addEventListener("keydown",e=>{ if(e.key==="Enter") mostrarAsignacion(); });
+  const c=leer("codigo"); if(c){ $("codigo").value=c; mostrarAsignacion(); }
+  window.addEventListener("resize",redibujarTodo);
+  // enlaces directos: ?c=CODIGO
+  const q=new URLSearchParams(location.search).get("c"); if(q){ $("codigo").value=q; mostrarAsignacion(); abrir("asig"); }
+  dibujarArea();
+})();
+
+</script>
+</body>
+</html>
